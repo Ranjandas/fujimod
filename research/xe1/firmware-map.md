@@ -11,12 +11,13 @@ Confidence tags: **[xref]** a function provably loads that string via
 ## Film simulation
 | Addr | Role | Conf |
 |---|---|---|
-| `0x01438FE4` | Film-sim menu function (refs `PROVIA`, `Velvia`, `MONOCHROME…`, `FILM SIM.`) | [xref] |
-| `0x01439520` | Film-sim label builder (per-entry draw) | [xref] |
-| settings `+0x748` | Active film-sim index (settings struct ptr at `0x012854E4`) | [xref] |
+| `0x01438FE4` | Debug settings-dump screen (draws `FILM SIM.`, `COLOR`, … as text; see sd-boot.md) | [xref] |
+| `0x014394D4` | Film-sim value switch inside that screen | [xref] |
+| settings `+0x768` | Active film-sim index, −1…7 (settings struct ptr at `0x012854E4`) | [xref] |
+| settings `+0x748` | COLOR (saturation) setting | [xref] |
 
 Name table: `0x0143D738`–`0x0143D7A8`. The per-simulation colour/tone tables
-are **not yet located** — they live in the image pipeline keyed by the `+0x748`
+are **not yet located** — they live in the image pipeline keyed by the `+0x768`
 index, and finding them is the main open Ghidra task.
 
 ## Diagnostics / service

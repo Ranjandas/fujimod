@@ -28,12 +28,15 @@ it by hash (`2cd3be7c…090a63`, matching `catalog/firmware/xe1/2.71`).
 | CPU / endianness | ARMv7, little-endian |
 | Load base | `0x00FBFFA8` (verified: strings resolve to the code using them) |
 | Body obfuscation | bitwise NOT of the real image, from file `0x214` |
-| Film-sim menu builder | `0x01439520` |
+| Debug settings-dump screen | `0x01438FE4` (not the user menu) |
 | Debug/service screen | handler `0x0144AFD4`, renders "OSD DEBUG MODE SCREEN SELECT" |
-| Global settings struct | pointer at `0x012854E4`; active film sim at `+0x748` |
+| Global settings struct | pointer at `0x012854E4`; active film sim at `+0x768` (`+0x748` is COLOR) |
 | Header value `0x9B6DDC66` | integrity check, not present in the image → verified in boot ROM |
 
 ## Read next
+
+- [sd-boot.md](sd-boot.md) — SD-boot cards the repo already builds for the
+  X-E1, the better RAM image for analysis, and corrections to this first pass.
 
 - [static-analysis.md](static-analysis.md) — full notes and reproduction.
 - `catalog/bodies/xe1/` and `catalog/firmware/xe1/2.71/` — the body and
@@ -41,7 +44,7 @@ it by hash (`2cd3be7c…090a63`, matching `catalog/firmware/xe1/2.71`).
 
 ## Not yet done
 
-- Locate the per-simulation colour/tone tables from the menu builder.
+- Locate the per-simulation colour/tone tables (keyed by `settings + 0x768`).
 - Decode the `AUTO_ACT.SCR` card-script command set (non-flashing entry point).
 - Confirm `dram_bytes` independently (mirrored from the X-Pro1 for now).
 - Emulator bring-up (stock-firmware SD boot) and boot-ROM analysis shared with
