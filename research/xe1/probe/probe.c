@@ -50,7 +50,8 @@ struct config probe_config = {
     {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x2e00}},
 #endif
 #ifdef WATCH
-    4, {{0x009d0244, 0x128}, {0x009d0244, 0xdc}, {0x009d0244, 0xe0}, {0x009d01e8, 0x154}},
+    /* C1..C7 custom settings: 7 packed bytes each at 0x861318 (getter 0x78F824 with r2 = 1). */
+    4, {{0, 0x861318}, {0, 0x86131c}, {0, 0x861320}, {0, 0x861324}},
 #else
     0, {{0, 0}},
 #endif
@@ -132,9 +133,10 @@ void probe(char *text, u32 caller) {
         /* Watch mode: "<call>:" then each watched word, in hex ("-" for small negatives). */
         *out++ = ':';
         for (u32 i = 0; i < c->watch_count && i < 12; i++) {
-            u32 base = *(volatile u32 *)c->watch[i].pointer;
+            /* pointer 0: offset is an absolute address */
+            u32 base = c->watch[i].pointer ? *(volatile u32 *)c->watch[i].pointer : 0;
             char entry[16], *e = entry;
-            if (base == 0) *e++ = '?';
+            if (base == 0 && c->watch[i].pointer) *e++ = '?';
             else e = value(e, *(volatile u32 *)(base + c->watch[i].offset));
             *e++ = ' ';
             if (out - buffer + (e - entry) > MAX_TEXT) break;

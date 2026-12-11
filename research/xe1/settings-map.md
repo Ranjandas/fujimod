@@ -107,3 +107,43 @@ The Kelvin list has 31 steps from 10000K to 2500K; the exact values per
 index are still to be listed. Card 18 (`--watch --apply`) writes Velvia,
 WB shift R +3 / B -2 and NR +2 on the first photo to see whether the camera
 uses values written to these objects.
+
+## Card 18: writing the copies does nothing (2026-12-11)
+
+Writing Velvia, WB shift and NR into `SRC` and `*0x9D01E8` on the first
+photo left them there (EXIF Software read them back) but the photos kept the
+real settings (MakerNote FilmMode Provia, WB fine tune 0/0, NR -2), and
+opening the Q menu rewrote the objects. These objects are published copies.
+
+## The settings database
+
+- `0x9D01E8` → `0x9C5764`, an array of `0x12A`-byte bit-packed records;
+  `0x9D01E0` → `0x9C587E` (= `+0x11A`).
+- Getter `0x78F824(id 1..0x1F7, record, custom_flag, slot)`; setter
+  `0x7934E8(id, value, custom_flag, slot)`, both a jump table on `id`.
+  With `custom_flag` = 1 they use the C1–C7 table at `0x861318`
+  (7 slots × 7 packed bytes; stock defaults `00 0F 40 00 A9 51 00`).
+- `0x79A630` resets C1–C7 with ids 0x103 0xF8 0xFC 0xFE 0x100 0x43 0x3D
+  0x130 0x131 0x48 0x49 0x4A 0x4B 0x39. Their byte/bit positions:
+
+| id | byte | bits | default |
+| --- | --- | --- | --- |
+| 0x131 | 0 | 0..4 | 0 |
+| 0x48 | 0 | 5..7 | 0 |
+| 0xFC | 1 | 0..4 | 15 |
+| 0x49 | 1 | 5..7 | 0 |
+| 0x103 | 2 | 0..4 | 0 |
+| 0x4B | 2 | 5..7 | 2 |
+| 0x130 | 3 | 0..3 | 0 |
+| 0x3D | 3 | 4..7 | 0 |
+| 0x100 | 4 | 0..3 | 9 |
+| 0x39 | 4 | 4..6 | 2 |
+| 0xF8 | 4 | 7 | 1 |
+| 0xFE | 5 | low bits | 1 |
+| 0x4A | 5 | 3..5 | 2 |
+| 0x43 | 5 | 6..7 | 1 |
+
+- Records 1 and 4 hold the bytes seen on the camera: High ISO NR is bits
+  5..7 of record 1 `+0x2D`; the Kelvin index is record 1 `+0x32`; the WB mode
+  is record 4 `+0x20` (getter id 0x5E). Card 19 reads C1/C2 while the owner
+  edits C1, to name each id.
