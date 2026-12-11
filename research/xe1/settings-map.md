@@ -121,8 +121,11 @@ opening the Q menu rewrote the objects. These objects are published copies.
   `0x9D01E0` → `0x9C587E` (= `+0x11A`).
 - Getter `0x78F824(id 1..0x1F7, record, custom_flag, slot)`; setter
   `0x7934E8(id, value, custom_flag, slot)`, both a jump table on `id`.
-  With `custom_flag` = 1 they use the C1–C7 table at `0x861318`
-  (7 slots × 7 packed bytes; stock defaults `00 0F 40 00 A9 51 00`).
+  With `custom_flag` = 1 they use the factory-default C1–C7 table at
+  `0x861318` (7 slots × 7 packed bytes, `00 0F 40 00 A9 51 00`; card 19
+  confirmed it never changes). With `custom_flag` = 0 they use the live slots
+  at `0x9C5764 + record * 0x12A + 0xE8 + slot * 7` (record 1: C1 =
+  `0x9C5976`), read by card 20.
 - `0x79A630` resets C1–C7 with ids 0x103 0xF8 0xFC 0xFE 0x100 0x43 0x3D
   0x130 0x131 0x48 0x49 0x4A 0x4B 0x39. Their byte/bit positions:
 

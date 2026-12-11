@@ -50,8 +50,9 @@ struct config probe_config = {
     {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x2e00}},
 #endif
 #ifdef WATCH
-    /* C1..C7 custom settings: 7 packed bytes each at 0x861318 (getter 0x78F824 with r2 = 1). */
-    4, {{0, 0x861318}, {0, 0x86131c}, {0, 0x861320}, {0, 0x861324}},
+    /* Live C1..C7: 7 packed bytes each at 0x9C5764 + record 1 * 0x12A + 0xE8
+       (C1 = 0x9C5976); 0x861318 is only the factory default table. */
+    4, {{0, 0x9c5974}, {0, 0x9c5978}, {0, 0x9c597c}, {0, 0x9c5980}},
 #else
     0, {{0, 0}},
 #endif
