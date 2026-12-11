@@ -18,8 +18,9 @@ committed. Needs clang, ld.lld and llvm-objcopy.
 
 - `0x1438FE4..0x143D600`, the debug settings screen, which only the factory
   debug menu tables reference, holds the probe code (`probe.c`), its
-  configuration at `0x1439800` (regions to watch), its bitmaps at `0x1439900`
-  and `0x1439B00` and its snapshot at `0x1439D00` (`0x3900` bytes).
+  configuration right after the code (regions to watch, words to read or
+  write), its bitmaps at `0x1439C00` and `0x1439DB0`, its snapshot at
+  `0x1439F60` (`0x3400` bytes) and its queue at `0x143D360`.
 - In the metadata setup `0x151A9E4` (it builds Make, Model and Software into
   `0x1202C38`, which IFD0 reads), the run-once branch at `0x151AA00` becomes a
   no-op, and `0x151AA30` calls the probe with the Software buffer
