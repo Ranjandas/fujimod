@@ -33,12 +33,25 @@ camera then has no update to start.
   *recovery* card, which reflashes the camera through the stock updater. It
   does not affect the green-LED or startup cards, and this port never
   flashes.
-- `sd_boot_combination: null`. The X-E1's SD-boot button hold is unknown.
-  It is a boot-ROM GPIO check, so it cannot be read from the update. The
-  green-LED card is the safe way to find it on the camera. Record it in
-  `catalog/bodies/xe1/controls.json` under `boot.sd` once confirmed.
+- `sd_boot_combination: null` in the generated recipe. The combination is
+  now confirmed on the owner's X-E1 (2026-12-11): **hold the command dial's
+  centre press + Fn while switching on**, no USB. It is recorded in
+  `catalog/bodies/xe1/controls.json` under `boot.sd`. The recipe is generated
+  upstream from that file and was not regenerated here.
 
-Neither card has run on an EXR Pro body yet.
+## Hardware results (owner's X-E1, 2026-12-11)
+
+- The card must be **FAT32**. The camera formats 64 GB SDXC cards as exFAT,
+  which the ROM ignores. Reformat with `diskutil eraseDisk FAT32 NAME
+  MBRFormat /dev/diskN`, and copy with `COPYFILE_DISABLE=1` so macOS adds no
+  `._` sidecar files.
+- These holds did **not** start from the card: shutter + Fn (the X-S1's),
+  shutter + UP (the X-Pro1 service manual's BOOT mode, without USB), and a
+  dozen Fn / AE-L pairs.
+- Command dial press + Fn with the green-LED card: steady green lamp. The SD
+  boot works.
+- Command dial press + Fn with the three-file startup card: green lamp, dark
+  screen (result of a longer wait pending).
 
 ## Use `ffuser.bin` for static analysis
 
