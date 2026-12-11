@@ -15,7 +15,7 @@
 typedef unsigned int u32;
 
 #define MAX_TEXT 43 /* the Software field holds 44 bytes with its NUL */
-#define QUEUE 64
+#define QUEUE 56
 
 struct region { u32 pointer; u32 offset; u32 size; };
 
@@ -28,15 +28,25 @@ struct config {
     u32 queue;              /* address of the pending queue, QUEUE * 12 bytes */
     u32 gate_call;
     u32 count;
-    struct region regions[4];
+    struct region regions[14];
     u32 watch_count;        /* when nonzero: print these words instead of changes */
     struct { u32 pointer; u32 offset; } watch[12];
 };
 
 __attribute__((section(".config"), used))
 struct config probe_config = {
-    0x32425250, 0x01439d00, 0x3600, 0x01439900, 0x01439b00, 0x0143d300, 5, 2,
-    {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x3000}, {0,0,0}, {0,0,0}},
+    0x32425250, 0x01439d40, 0x3600, 0x014399e0, 0x01439b90, 0x0143d340, 5,
+#ifdef WIDE
+    14,
+    {{0x009d0244, 0x400, 0x200}, {0x009d01d8, 0, 0x400}, {0x009d024c, 0, 0x400},
+     {0x009d01e4, 0, 0x400}, {0x009d0274, 0, 0x400}, {0x009d01dc, 0, 0x400},
+     {0x009d0248, 0, 0x400}, {0x009d01ec, 0, 0x400}, {0x009d0278, 0, 0x400},
+     {0x009d01e8, 0, 0x400}, {0x009d01e0, 0, 0x400}, {0x009d0204, 0, 0x400},
+     {0x009d0250, 0, 0x400}, {0x009d0254, 0, 0x400}},
+#else
+    2,
+    {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x3000}},
+#endif
 #ifdef WATCH
     11, {{0x009d0244, 0xdc}, {0x009d0244, 0xe0}, {0x009d0244, 0xe4}, {0x009d0244, 0xe8},
          {0x009d0244, 0xec}, {0x009d0244, 0xf0}, {0x009d0244, 0x120}, {0x009d0244, 0x124},
@@ -50,7 +60,7 @@ __attribute__((section(".data.probe"))) static u32 calls = 0;
 __attribute__((section(".data.probe"))) static u32 gate = 0;
 __attribute__((section(".data.probe"))) static u32 queued = 0;
 __attribute__((section(".data.probe"))) static u32 dropped = 0;
-__attribute__((section(".data.probe"))) static u32 bases[4] = {1, 1, 1, 1};
+__attribute__((section(".data.probe"))) static u32 bases[14] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 __attribute__((section(".data.probe"))) static char last[MAX_TEXT + 1] = {0};
 
 static char digit(u32 nibble) { return (char)(nibble < 10 ? '0' + nibble : 'A' + nibble - 10); }
@@ -122,14 +132,16 @@ void probe(char *text, u32 caller) {
     *out++ = ' ';
 
     u32 index = 0;
-    for (u32 r = 0; r < c->count && r < 4; r++) {
+    for (u32 r = 0; r < c->count && r < 14; r++) {
         const struct region *g = &c->regions[r];
         u32 base = *(volatile u32 *)g->pointer;
         u32 capture = base != bases[r];
         if (capture) {
             bases[r] = base;
-            *out++ = 'R'; *out++ = digit(r); *out++ = '@';
-            out = hex(out, base); *out++ = ' ';
+            if (out - buffer + 12 <= MAX_TEXT) {
+                *out++ = 'R'; *out++ = digit(r); *out++ = '@';
+                out = hex(out, base); *out++ = ' ';
+            }
         }
         for (u32 at = 0; at < g->size && index < limit; at += 4, index++) {
             if (base == 0) continue;

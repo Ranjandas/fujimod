@@ -64,3 +64,17 @@ debug screen copies as "film sim"). Setting shift R +3 showed no change in
 ISO NR (from -1) changed `*0x9D01D8 + 0x36C4` from 1 to 2. Switching WB to
 Kelvin 6300K showed nothing in `SRC` (so `+0x120` may not be WB mode).
 Card 15 (`build.py --watch`) reads these words directly per photo.
+
+## Card 15 readout (2026-12-11), confirmed on the camera
+
+| `SRC` (`*0x9D0244`) offset | Setting | Values seen |
+| --- | --- | --- |
+| `+0xDC`, `+0xE4`, `+0xEC` | WB shift R (three copies) | 0, 3 (signed) |
+| `+0xE0`, `+0xE8`, `+0xF0` | WB shift B (three copies) | 0, -2 (signed) |
+| `+0x128` | film simulation | 1 (PROVIA), 3 (Velvia) |
+
+Switching WB to Kelvin, or changing the Kelvin value or Fine, showed both
+shifts at 0 (they appear to be the current WB mode's shift) and changed none of
+`+0x120`, `+0x124`, `+0x150` or `*0x9D01D8+0x36C4`. So `+0x120` is not the WB
+mode, and NR is not at `*0x9D01D8+0x36C4`. Card 16 (`build.py --wide`) diffs
+14 sibling objects to find WB mode, Kelvin and NR.
