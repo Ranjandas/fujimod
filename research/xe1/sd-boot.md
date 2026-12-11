@@ -51,7 +51,15 @@ camera then has no update to start.
 - Command dial press + Fn with the green-LED card: steady green lamp. The SD
   boot works.
 - Command dial press + Fn with the three-file startup card: green lamp, dark
-  screen (result of a longer wait pending).
+  screen. Lamp-signal diagnostic cards (lamp: GPIO `0xFFF893C0`, `0x50001`
+  green, `0x50004` red) showed the stage loader faulted on its first push:
+  its stack top `0xFFF01FF8` is past the 4 KiB system SRAM at `0xFFF00000`.
+- With the stack top at `0xFFF00FF8` the stock 2.71 firmware **starts from the
+  card**: screen on after about 65 s, photos and playback work. The builder
+  now relocates the stack (`crates/recovery/src/exr.rs`).
+- The early CPU runs a two-instruction delay loop at about 8 million passes a
+  second, so the loader's bitwise CRC over 23.7 MB is a large part of the
+  65 s.
 
 ## Use `ffuser.bin` for static analysis
 

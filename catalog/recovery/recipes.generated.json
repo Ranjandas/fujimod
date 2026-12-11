@@ -8377,8 +8377,24 @@
     "xp5": null,
     "cold_start": null,
     "file_api": null,
-    "sd_boot_combination": null,
-    "firmware_update": null,
+    "sd_boot_combination": {
+      "usb": false,
+      "hold": [
+        {
+          "id": "command_dial.press"
+        },
+        {
+          "id": "fn_button"
+        }
+      ]
+    },
+    "firmware_update": {
+      "hold": [
+        {
+          "id": "disp_back_button"
+        }
+      ]
+    },
     "updater": null,
     "missing": [
       "version-independent stock updater acceptance"

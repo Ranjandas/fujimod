@@ -45,6 +45,14 @@ impl Stage {
     pub fn bytes(&self) -> &'static [u8] {
         &IMAGE[self.offset..self.offset + self.size]
     }
+    /// The stack top the compiled stage loads.
+    pub fn stack_top(&self) -> u32 {
+        self.stack_top as u32
+    }
+    /// The end of the SRAM the stage copies itself to.
+    pub fn sram_end(&self) -> usize {
+        self.sram + self.sram_size
+    }
 }
 
 #[derive(Deserialize)]

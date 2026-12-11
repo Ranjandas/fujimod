@@ -28,6 +28,7 @@ pub fn stage(api: &Exr, ram: &[u8]) -> Result<Vec<u8>> {
     )?;
     let loader = &sd_loader::LAYOUT.stage;
     let mut bytes = loader.bytes().to_vec();
+    relocate_stack(&mut bytes)?;
     for (i, value) in [
         api.open,
         api.read,
@@ -45,6 +46,27 @@ pub fn stage(api: &Exr, ram: &[u8]) -> Result<Vec<u8>> {
         "EXR first read truncates sizes above 65535",
     )?;
     Ok(bytes)
+}
+/// The compiled stage's `ldr sp, [pc, #0xc]` at 0x24 loads its stack top from 0x38.
+const STACK_LOAD: usize = 0x24;
+const STACK_LITERAL: usize = 0x38;
+/// The compiled stage puts its stack at `0xfff01ff8`, but the EXR and EXR Pro
+/// system SRAM is the 4 KiB at `0xfff00000`. On an X-E1 2.71 body the stage
+/// faulted on its first push there; with the stack top at `0xfff00ff8` the
+/// same stage opened, read and checked `ffuser.bin` and entered it.
+const STACK_TOP: u32 = 0xfff00ff8;
+fn relocate_stack(bytes: &mut [u8]) -> Result<()> {
+    let loader = &sd_loader::LAYOUT.stage;
+    require(
+        image::word(bytes, STACK_LOAD)? == 0xe59fd00c
+            && image::word(bytes, STACK_LITERAL)? == loader.stack_top(),
+        "EXR SD loader stack load differs",
+    )?;
+    require(
+        loader.sram_end() + 0x400 <= STACK_TOP as usize,
+        "EXR SD loader leaves no stack below the SRAM end",
+    )?;
+    image::put(bytes, STACK_LITERAL, STACK_TOP)
 }
 pub fn package(
     api: &Exr,
@@ -100,6 +122,7 @@ mod tests {
             image::word(&bytes, config + 16).unwrap(),
             xp4::crc32(&payload)
         );
+        assert_eq!(image::word(&bytes, STACK_LITERAL).unwrap(), STACK_TOP);
         assert!(stage(&api, &[]).is_err());
         assert!(stage(&Exr { read: 0, ..api }, &payload).is_err());
     }
