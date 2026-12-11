@@ -64,7 +64,10 @@ updater's independent DAT reads retain their own drivers.
 EXR and EXR Pro use EXR's 512-byte `ffsys.bin` header and a small
 `ffboot.bin`. That SD loader copies itself to SRAM and uses the ROM's u16 read
 ABI to load `ffuser.bin` in chunks, checking file length, actual counts and
-CRC32 before entering the stock RAM image. The extra file avoids the ROM's
+a word checksum before entering the stock RAM image. The builder rewrites the
+compiled stage's bitwise CRC32 into a rotate-and-add over whole words and
+moves its stack inside the 4 KiB system SRAM; see `src/exr.rs`. On an X-E1
+2.71 body the bitwise CRC took about 50 of a 65-second card start; with no check at all the start took about 15 seconds. The extra file avoids the ROM's
 16-bit truncation of the initial boot-file length. Updater code proofs are
 checked against `ffuser.bin`. The runtime indexed reader opens this same file
 and reads the firmware namespace appended after its initialized RAM image.
