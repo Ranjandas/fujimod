@@ -1,0 +1,29 @@
+{
+  "regions": [],
+  "edits": [
+    {
+      "address": 22129332,
+      "old": 1768384836,
+      "new": 1768584518,
+      "what": "metadata camera text at 0x151aab4: Digital Camera -> FujiMod Camera"
+    },
+    {
+      "address": 22129336,
+      "old": 543973748,
+      "new": 543453005,
+      "what": "metadata camera text at 0x151aab4: Digital Camera -> FujiMod Camera"
+    },
+    {
+      "address": 23140872,
+      "old": 1768384836,
+      "new": 1768584518,
+      "what": "metadata camera text at 0x1611a08: Digital Camera -> FujiMod Camera"
+    },
+    {
+      "address": 23140876,
+      "old": 543973748,
+      "new": 543453005,
+      "what": "metadata camera text at 0x1611a08: Digital Camera -> FujiMod Camera"
+    }
+  ]
+}

@@ -99,3 +99,19 @@ would not change the menu.
 zero gaps of the RAM plan and makes checked word edits before the loader's
 length and CRC are computed. That is the route to RAM-only mods (film looks
 etc.) once the startup card is proven on the camera.
+
+## First RAM modification (2026-12-11)
+
+`overlays/software-tag.json` makes four checked word edits: the two
+`"Digital Camera "` strings at `0x0151AAB4` (copied by `0x0151A9E4`, 15
+bytes) and `0x01611A08` become `"FujiMod Camera "`.
+
+```sh
+fujimod-sd-card sd-boot-v1-startup xe1-271 FWUP0001.DAT OUT/ \
+  --ram-overlay research/xe1/overlays/software-tag.json
+```
+
+On the owner's X-E1, a JPEG taken after booting that card read
+`[IFD0] Software: FujiMod Camera X-E1 Ver2.71` (`exiftool -a -G1`), and EXIF
+FileSource still read `Digital Camera`. A modified RAM image runs on the
+camera.
