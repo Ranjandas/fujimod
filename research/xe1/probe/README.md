@@ -27,9 +27,14 @@ committed. Needs clang, ld.lld and llvm-objcopy.
 
 ## Reading the output
 
-`<call> <entries> [+n]`, where an entry is `<region><offset>:<old>><new>` in
-hex (`-` for small negative values), the offset counts from the watched
-object, and `+n` means n more changes follow on the next photo. `R<r>@<addr>`
-means region r was captured at that object address. `<call>=<report>` means
-nothing new since that report. A word that changes twice is treated as noise
-and no longer reported, so change each setting once per start.
+`<call>/<caller> <entries> [+n][!]`, where an entry is
+`<region><offset>:<old>><new>` in hex (`-` for small negative values), the
+offset counts from the watched object, `+n` counts queued changes for later
+photos and `!` means the 64-entry queue overflowed. `R<r>@<addr>` gives a
+region's object address when first seen. A word that changes twice is noise
+and is never reported, so change each setting once per start.
+
+The setup runs about 8 times per photo (card 13 showed calls 5, 13, 21, …
+on consecutive photos: 4 calls at startup, then 8 per photo, and the photo
+keeps the first). So the probe compares only on calls from the caller of call
+`gate_call` (5), and the other calls copy the last report.

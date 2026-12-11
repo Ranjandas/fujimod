@@ -23,9 +23,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CAVE = (0x1438FE4, 0x143D600)
 SETUP = 0x151A9E4
 ONCE_BRANCH = 0x151AA00   # beq 0x151aa98: skip when already built
-COPY_SOFTWARE = 0x151AA30  # movw r1, #0xaab4 (r0 = Software text buffer)
+HOOK = 0x151AA2C  # mov r0, r6 / movw r1 / movt r1 / mov r2, #0xf: copy "Digital Camera "
 AFTER_SOFTWARE = 0x151AA70
-STOCK = {ONCE_BRANCH: 0x0A000024, COPY_SOFTWARE: 0xE30A1AB4, COPY_SOFTWARE + 4: 0xE3401151}
+STOCK = {ONCE_BRANCH: 0x0A000024, HOOK: 0xE1A00006, HOOK + 4: 0xE30A1AB4, HOOK + 8: 0xE3401151,
+         HOOK + 12: 0xE3A0200F}
 
 
 def branch(at, to, link):
@@ -72,11 +73,14 @@ def main():
     edits += [
         {"address": ONCE_BRANCH, "old": STOCK[ONCE_BRANCH], "new": 0xE320F000,
          "what": "metadata setup runs on every capture"},
-        {"address": COPY_SOFTWARE, "old": STOCK[COPY_SOFTWARE],
-         "new": branch(COPY_SOFTWARE, CAVE[0], True),
+        {"address": HOOK, "old": STOCK[HOOK], "new": 0xE59B1000,
+         "what": "r1 = the setup's return address (ldr r1, [fp])"},
+        {"address": HOOK + 4, "old": STOCK[HOOK + 4], "new": 0xE1A00006,
+         "what": "r0 = the Software text buffer (mov r0, r6)"},
+        {"address": HOOK + 8, "old": STOCK[HOOK + 8], "new": branch(HOOK + 8, CAVE[0], True),
          "what": "Software text comes from the settings probe"},
-        {"address": COPY_SOFTWARE + 4, "old": STOCK[COPY_SOFTWARE + 4],
-         "new": branch(COPY_SOFTWARE + 4, AFTER_SOFTWARE, False),
+        {"address": HOOK + 12, "old": STOCK[HOOK + 12],
+         "new": branch(HOOK + 12, AFTER_SOFTWARE, False),
          "what": "skip the stock Software text"},
     ]
     os.makedirs(out_dir, exist_ok=True)
