@@ -62,11 +62,11 @@ def main():
         "load_base": hex(BASE),
         "ghidra_language": "ARM:LE:32:v7",
         "anchors": {
-            "film_sim_menu_builder": "0x01439520",
+            "debug_settings_screen": "0x01438FE4",
             "debug_screen_handler": "0x0144AFD4",
             "text_draw_helper": "0x01455DA4",
             "settings_struct_ptr": "0x012854E4",
-            "film_sim_index_offset": "0x748",
+            "film_sim_index_offset": "0x768",
         },
         "landmarks": landmarks,
     }

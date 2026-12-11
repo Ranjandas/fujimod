@@ -40,6 +40,10 @@ Confirmed because string references resolve to the exact code that uses them
 
 ## 3. Film simulation menu
 
+> **Correction:** this section's routine is a debug settings-dump screen and
+> the film-sim index is at `settings + 0x768`; `+0x748` is COLOR. See
+> [sd-boot.md](sd-boot.md).
+
 Contiguous name table:
 
 ```

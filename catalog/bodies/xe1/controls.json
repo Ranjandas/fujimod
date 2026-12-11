@@ -38,6 +38,26 @@
       73
     ]
   },
+  "boot": {
+    "sd": {
+      "usb": false,
+      "hold": [
+        {
+          "id": "command_dial.press"
+        },
+        {
+          "id": "fn_button"
+        }
+      ]
+    },
+    "firmware_update": {
+      "hold": [
+        {
+          "id": "disp_back_button"
+        }
+      ]
+    }
+  },
   "controls": {
     "ae_af_lock_button": {
       "name": "AE-L/AF-L (exposure/focus lock) button",
