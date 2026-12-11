@@ -31,24 +31,36 @@ struct config {
     struct region regions[14];
     u32 watch_count;        /* when nonzero: print these words instead of changes */
     struct { u32 pointer; u32 offset; } watch[12];
+    u32 apply_count;        /* written once, on the first gated call (the first photo) */
+    struct { u32 pointer; u32 offset; u32 mask; u32 value; } apply[8];
 };
 
 __attribute__((section(".config"), used))
 struct config probe_config = {
-    0x32425250, 0x01439d40, 0x3600, 0x014399e0, 0x01439b90, 0x0143d340, 5,
+    0x32425250, 0x01439f60, 0x3400, 0x01439c00, 0x01439db0, 0x0143d360, 5,
 #ifdef WIDE
-    14,
-    {{0x009d0244, 0x400, 0x200}, {0x009d01d8, 0, 0x400}, {0x009d024c, 0, 0x400},
+    13,
+    {{0x009d01d8, 0, 0x400}, {0x009d024c, 0, 0x400},
      {0x009d01e4, 0, 0x400}, {0x009d0274, 0, 0x400}, {0x009d01dc, 0, 0x400},
      {0x009d0248, 0, 0x400}, {0x009d01ec, 0, 0x400}, {0x009d0278, 0, 0x400},
      {0x009d01e8, 0, 0x400}, {0x009d01e0, 0, 0x400}, {0x009d0204, 0, 0x400},
      {0x009d0250, 0, 0x400}, {0x009d0254, 0, 0x400}},
 #else
     2,
-    {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x3000}},
+    {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x2e00}},
 #endif
 #ifdef WATCH
-    4, {{0x009d01e8, 0x154}, {0x009d01e8, 0x15c}, {0x009d01e0, 0x3ac}, {0x009d01e0, 0x3b0}},
+    4, {{0x009d0244, 0x128}, {0x009d0244, 0xdc}, {0x009d0244, 0xe0}, {0x009d01e8, 0x154}},
+#else
+    0, {{0, 0}},
+#endif
+#ifdef APPLY
+    /* Velvia, WB shift R +3 / B -2 (all three copies), High ISO NR +2. */
+    8, {{0x009d0244, 0x128, 0xffffffff, 3},
+        {0x009d0244, 0xdc, 0xffffffff, 3}, {0x009d0244, 0xe4, 0xffffffff, 3},
+        {0x009d0244, 0xec, 0xffffffff, 3}, {0x009d0244, 0xe0, 0xffffffff, 0xfffffffe},
+        {0x009d0244, 0xe8, 0xffffffff, 0xfffffffe}, {0x009d0244, 0xf0, 0xffffffff, 0xfffffffe},
+        {0x009d01e8, 0x154, 0xe0000000, 0x80000000}},
 #endif
 };
 
@@ -99,7 +111,15 @@ void probe(char *text, u32 caller) {
 
     if (++calls == 1)
         for (u32 i = 0; i <= limit / 32; i++) { seen[i] = 0; noise[i] = 0; }
-    if (calls == c->gate_call) gate = caller;
+    if (calls == c->gate_call) {
+        gate = caller;
+        for (u32 i = 0; i < c->apply_count && i < 8; i++) {
+            u32 base = *(volatile u32 *)c->apply[i].pointer;
+            if (base == 0) continue;
+            volatile u32 *at = (volatile u32 *)(base + c->apply[i].offset);
+            *at = (*at & ~c->apply[i].mask) | c->apply[i].value;
+        }
+    }
     if (calls > 1 && caller != gate) {
         /* Not the gated caller: keep the last report so whichever call the photo uses shows it. */
         if (last[0]) copy(text, last);

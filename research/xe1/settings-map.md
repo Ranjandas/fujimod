@@ -93,3 +93,17 @@ changes that line up with the user's steps:
 | WB Kelvin → Fine | `*0x9D01E0 + 0x3B0` | 0x001E0000 → 0x00180000 |
 
 Card 17 (`--watch`) reads these per photo across a matrix of NR, WB and K.
+
+## Card 17 readout: decoded (2026-12-11)
+
+| Setting | Word | Encoding |
+| --- | --- | --- |
+| High ISO NR | `*0x9D01E8 + 0x154`, bits 29..31 | NR + 2 (-2 → 0x09090909, -1 → 0x29…, 0 → 0x49…, +1 → 0x69…, +2 → 0x89…) |
+| WB mode | `*0x9D01E0 + 0x3AC`, bits 16..23 | AUTO 0, Fine 1, Shade 2, Fluorescent-1 3, Incandescent 6, Custom 8, Kelvin 0xA (FL2/FL3 likely 4/5) |
+| Kelvin | `*0x9D01E8 + 0x15C`, bits 0..7 | index from 10000K: 10000 → 0, 6300 → 6, 2500 → 0x1E |
+| Kelvin (mirror) | `*0x9D01E0 + 0x3B0`, bits 16..23 | 0x1E minus the index above |
+
+The Kelvin list has 31 steps from 10000K to 2500K; the exact values per
+index are still to be listed. Card 18 (`--watch --apply`) writes Velvia,
+WB shift R +3 / B -2 and NR +2 on the first photo to see whether the camera
+uses values written to these objects.

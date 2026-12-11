@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build the X-E1 2.71 settings-probe RAM overlay.
 
-usage: build.py STOCK_FFUSER_BIN OUT_DIR [--watch] [--wide]
+usage: build.py STOCK_FFUSER_BIN OUT_DIR [--watch] [--wide] [--apply]
 
 --watch builds the readout variant: each photo shows the words listed under
 WATCH in probe.c instead of the changes. --wide watches 14 sibling settings objects
-(0x400 bytes each) instead of the default two regions.
+(0x400 bytes each) instead of the default two regions. --apply writes the
+APPLY list in probe.c into the live settings on the first photo.
 
 STOCK_FFUSER_BIN is the ffuser.bin of an unmodified 2.71 startup card (the RAM
 image at address 0); it supplies the stock words each edit checks. Writes
@@ -25,7 +26,7 @@ import json, os, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAVE = (0x1438FE4, 0x143D600)
-BUFFERS = 0x14399E0  # first runtime buffer (the seen bitmap in probe.c)
+BUFFERS = 0x1439C00  # first runtime buffer (the seen bitmap in probe.c)
 SETUP = 0x151A9E4
 ONCE_BRANCH = 0x151AA00   # beq 0x151aa98: skip when already built
 HOOK = 0x151AA2C  # mov r0, r6 / movw r1 / movt r1 / mov r2, #0xf: copy "Digital Camera "
@@ -60,7 +61,7 @@ def build(work, defines=()):
 
 def main():
     stock_path, out_dir = sys.argv[1:3]
-    defines = [f"-D{f[2:].upper()}" for f in sys.argv[3:] if f in ("--watch", "--wide")]
+    defines = [f"-D{f[2:].upper()}" for f in sys.argv[3:] if f in ("--watch", "--wide", "--apply")]
     ram = open(stock_path, "rb").read()
     word = lambda a: struct.unpack_from("<I", ram, a)[0]
     for at, value in STOCK.items():
