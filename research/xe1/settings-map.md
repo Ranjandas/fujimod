@@ -25,3 +25,32 @@ persisted menu state or a capture-time copy is not known yet; plain
 immediate-offset stores to `+0x768` occur at 23 sites, most in an unrelated
 object at `0x0092A700` (a table of handlers), so writers must be found
 through the menu handlers, not by offset alone.
+
+## Where the debug screen's values come from (2026-12-11)
+
+The `0x012854E4` structure is a debug-menu copy, not the live settings.
+Nothing in the firmware stores to its `+0x6E4..+0xAC0` fields directly:
+`0x01425F00` copies them (`0x3DC` bytes) from a message slot
+(`0x0129FD14 + n * 0x96C + 0x590`), and the message payload is built by
+`0x00F76BAC`, which reads each field from the object whose address is in the
+global `0x009D0244` (registered at startup by `0x0079FC24` from a table at
+`0x00A7707C`, together with about 15 sibling objects such as `0x009D01D8`).
+So the live object, called `SRC` here, holds:
+
+| `SRC` offset | Debug offset | Setting |
+| --- | --- | --- |
+| `+0x004` | `+0x6E4` | D-RANGE? |
+| `+0x0DC` (0x18 bytes copied) | `+0x768` | FILM SIM. |
+| `+0x110` | `+0x764` | SHARPNESS |
+| `+0x120` | `+0x760` | WHITE BALANCE |
+| `+0x0C8` | `+0x784` | HIGHLIGHT TONE |
+| `+0x194` | `+0x748` | COLOR |
+| `+0x1A4` | `+0x788` | SHADOW TONE |
+| `+0x214` | `+0x78C` | COLOR SPACE |
+| `+0x218` | `+0x790` | METERING |
+
+`SRC` looks like a table of 32-bit parameters (offset / 4 = parameter
+number). WB shift, Kelvin and NR are not on the debug screen; the settings
+probe (`research/xe1/probe/`) reports which words of `SRC` (`0x600` bytes)
+and of `*0x009D01D8 + 0x3000..0x6000` change between photos, to find them on
+the camera.
