@@ -79,7 +79,7 @@ const CRC32_LOOP: [u32; 12] = [
 /// `ldr r2, [r7, r0]; add r4, r2, r4, ror #31; add r0, r0, #4; b 0x100`: one
 /// rotate-and-add per word, which `word_checksum` mirrors. The bitwise CRC32
 /// took about 50 of the 65 seconds an X-E1 2.71 card start took at the stage's
-/// early clock; with no check at all the start took about 15 seconds. The SD bus
+/// early clock; with this loop the start took 15–17 seconds. The SD bus
 /// carries its own CRC on every block, so this only catches what reaches RAM
 /// wrong.
 const WORD_LOOP: [u32; 4] = [0xe7972000, 0xe0824fe4, 0xe2800004, 0xea000005];

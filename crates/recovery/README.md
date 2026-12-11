@@ -67,7 +67,7 @@ ABI to load `ffuser.bin` in chunks, checking file length, actual counts and
 a word checksum before entering the stock RAM image. The builder rewrites the
 compiled stage's bitwise CRC32 into a rotate-and-add over whole words and
 moves its stack inside the 4 KiB system SRAM; see `src/exr.rs`. On an X-E1
-2.71 body the bitwise CRC took about 50 of a 65-second card start; with no check at all the start took about 15 seconds. The extra file avoids the ROM's
+2.71 body the bitwise CRC took about 50 of a 65-second card start; with no check at all the start took about 15 seconds, and with the word checksum 15–17 seconds. The extra file avoids the ROM's
 16-bit truncation of the initial boot-file length. Updater code proofs are
 checked against `ffuser.bin`. The runtime indexed reader opens this same file
 and reads the firmware namespace appended after its initialized RAM image.

@@ -58,8 +58,11 @@ camera then has no update to start.
   card**: screen on after about 65 s, photos and playback work. The builder
   now relocates the stack (`crates/recovery/src/exr.rs`).
 - The early CPU runs a two-instruction delay loop at about 8 million passes a
-  second, so the loader's bitwise CRC over 23.7 MB is a large part of the
-  65 s.
+  second. The loader's bitwise CRC over 23.7 MB took about 50 of the 65 s
+  (no check: about 15 s). The builder now uses a word checksum: **15–17 s**
+  to the screen. Build the card with
+  `fujimod-sd-card sd-boot-v1-startup xe1-271 FWUP0001.DAT OUT/` and copy
+  only `ffsys.bin`, `ffboot.bin`, `ffuser.bin`.
 
 ## Use `ffuser.bin` for static analysis
 
