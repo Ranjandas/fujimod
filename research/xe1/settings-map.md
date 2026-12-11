@@ -54,3 +54,13 @@ number). WB shift, Kelvin and NR are not on the debug screen; the settings
 probe (`research/xe1/probe/`) reports which words of `SRC` (`0x600` bytes)
 and of `*0x009D01D8 + 0x3000..0x6000` change between photos, to find them on
 the camera.
+
+## Probe results (card 14, 2026-12-11)
+
+Setting WB shift B from 0 to -2 (WB AUTO) changed `SRC+0xE8` and
+`SRC+0xF0` from 0 to -2 (inside the 0x18-byte block at `+0xDC` that the
+debug screen copies as "film sim"). Setting shift R +3 showed no change in
+`SRC`. The only other `SRC` change was `+0x150` 0 → 0x118. Changing High
+ISO NR (from -1) changed `*0x9D01D8 + 0x36C4` from 1 to 2. Switching WB to
+Kelvin 6300K showed nothing in `SRC` (so `+0x120` may not be WB mode).
+Card 15 (`build.py --watch`) reads these words directly per photo.

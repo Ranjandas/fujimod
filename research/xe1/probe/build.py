@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Build the X-E1 2.71 settings-probe RAM overlay.
 
-usage: build.py STOCK_FFUSER_BIN OUT_DIR
+usage: build.py STOCK_FFUSER_BIN OUT_DIR [--watch]
+
+--watch builds the readout variant: each photo shows the words listed under
+WATCH in probe.c instead of the changes.
 
 STOCK_FFUSER_BIN is the ffuser.bin of an unmodified 2.71 startup card (the RAM
 image at address 0); it supplies the stock words each edit checks. Writes
@@ -34,10 +37,10 @@ def branch(at, to, link):
     return (0xEB000000 if link else 0xEA000000) | (offset & 0xFFFFFF)
 
 
-def build(work):
+def build(work, defines=()):
     flags = ["--target=armv7a-none-eabi", "-marm", "-mcpu=cortex-r4", "-mfloat-abi=soft",
              "-Os", "-fno-unroll-loops", "-ffreestanding", "-fno-builtin", "-nostdlib",
-             "-fno-stack-protector", "-fno-pic"]
+             "-fno-stack-protector", "-fno-pic", *defines]
     obj, elf, out = (os.path.join(work, n) for n in ("probe.o", "probe.elf", "probe.bin"))
     subprocess.run(["clang", *flags, "-c", os.path.join(HERE, "probe.c"), "-o", obj], check=True)
     subprocess.run(["ld.lld", "-e", "probe", "-T", os.path.join(HERE, "probe.ld"), obj, "-o", elf], check=True)
@@ -55,13 +58,14 @@ def build(work):
 
 def main():
     stock_path, out_dir = sys.argv[1:3]
+    defines = ["-DWATCH"] if "--watch" in sys.argv[3:] else []
     ram = open(stock_path, "rb").read()
     word = lambda a: struct.unpack_from("<I", ram, a)[0]
     for at, value in STOCK.items():
         if word(at) != value:
             sys.exit(f"stock word at {at:#x} is {word(at):#x}, expected {value:#x}: not X-E1 2.71")
     with tempfile.TemporaryDirectory() as work:
-        blob, spans = build(work)
+        blob, spans = build(work, defines)
     edits = []
     for start, end in spans:
         if not (CAVE[0] <= start and end <= CAVE[1]):

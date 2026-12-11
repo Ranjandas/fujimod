@@ -29,12 +29,19 @@ struct config {
     u32 gate_call;
     u32 count;
     struct region regions[4];
+    u32 watch_count;        /* when nonzero: print these words instead of changes */
+    struct { u32 pointer; u32 offset; } watch[12];
 };
 
 __attribute__((section(".config"), used))
 struct config probe_config = {
     0x32425250, 0x01439d00, 0x3600, 0x01439900, 0x01439b00, 0x0143d300, 5, 2,
     {{0x009d0244, 0, 0x600}, {0x009d01d8, 0x3000, 0x3000}, {0,0,0}, {0,0,0}},
+#ifdef WATCH
+    11, {{0x009d0244, 0xdc}, {0x009d0244, 0xe0}, {0x009d0244, 0xe4}, {0x009d0244, 0xe8},
+         {0x009d0244, 0xec}, {0x009d0244, 0xf0}, {0x009d0244, 0x120}, {0x009d0244, 0x124},
+         {0x009d0244, 0x128}, {0x009d0244, 0x150}, {0x009d01d8, 0x36c4}},
+#endif
 };
 
 struct pending { u32 index; u32 was; u32 now; };
@@ -93,6 +100,23 @@ void probe(char *text, u32 caller) {
     }
 
     out = hex(out, calls);
+    if (c->watch_count) {
+        /* Watch mode: "<call>:" then each watched word, in hex ("-" for small negatives). */
+        *out++ = ':';
+        for (u32 i = 0; i < c->watch_count && i < 12; i++) {
+            u32 base = *(volatile u32 *)c->watch[i].pointer;
+            char entry[16], *e = entry;
+            if (base == 0) *e++ = '?';
+            else e = value(e, *(volatile u32 *)(base + c->watch[i].offset));
+            *e++ = ' ';
+            if (out - buffer + (e - entry) > MAX_TEXT) break;
+            for (char *p = entry; p < e; p++) *out++ = *p;
+        }
+        *out = 0;
+        copy(text, buffer);
+        copy(last, buffer);
+        return;
+    }
     *out++ = '/';
     out = fixed(out, caller, 4);
     *out++ = ' ';
