@@ -78,3 +78,18 @@ shifts at 0 (they appear to be the current WB mode's shift) and changed none of
 `+0x120`, `+0x124`, `+0x150` or `*0x9D01D8+0x36C4`. So `+0x120` is not the WB
 mode, and NR is not at `*0x9D01D8+0x36C4`. Card 16 (`build.py --wide`) diffs
 14 sibling objects to find WB mode, Kelvin and NR.
+
+## Card 16 wide probe (2026-12-11)
+
+Object 1 (`*0x9D01D8`, `+0..0x400`) fills like a log and is noise. Single
+changes that line up with the user's steps:
+
+| Step | Word | Change |
+| --- | --- | --- |
+| WB AUTO → Kelvin 10000K | `*0x9D01E0 + 0x3AC` | 0 → 0x000A0000 |
+| WB AUTO → Kelvin 10000K | `*0x9D01E8 + 0x18C` | 0x04042109 → 0x04842109 |
+| High ISO NR -1 → 0 | `*0x9D01E8 + 0x154` | 0x29090909 → 0x49090909 |
+| Kelvin 10000K → 6300K | `*0x9D01E8 + 0x15C` | 0x09298900 → 0x09298906 (6300 is 7th from 10000 in the K list) |
+| WB Kelvin → Fine | `*0x9D01E0 + 0x3B0` | 0x001E0000 → 0x00180000 |
+
+Card 17 (`--watch`) reads these per photo across a matrix of NR, WB and K.
